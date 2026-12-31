@@ -1,26 +1,173 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink: #0b1918;
+  --surface-dark: #17302c;
+  --accent: #55e6b0;
+  --accent-hover: #6becbd;
+  --canvas: #f5f4ee;
+  --muted: #52635f;
+  --border-subtle: #dce3df;
+  --focus-ring: #16835c;
+  --card-bg: #ffffff;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: var(--ink);
+  --color-surface-dark: var(--surface-dark);
+  --color-accent: var(--accent);
+  --color-canvas: var(--canvas);
+  --color-muted: var(--muted);
+  --color-border-subtle: var(--border-subtle);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-heading {
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+.section-eyebrow {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Shared Motion System */
+@keyframes heroFadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroSearchFade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-headline {
+  animation: heroFadeRise 500ms var(--ease) both;
+}
+
+.hero-search {
+  animation: heroSearchFade 400ms var(--ease) 140ms both;
+}
+
+.service-card {
+  transition:
+    transform 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    border-color 180ms var(--ease);
+}
+
+.expert-card {
+  transition:
+    transform 200ms var(--ease),
+    box-shadow 200ms var(--ease),
+    border-color 200ms var(--ease);
+}
+
+@media (hover: hover) {
+  .service-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 12px 28px rgba(11, 25, 24, 0.1);
+  }
+
+  .expert-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow:
+      0 12px 28px rgba(11, 25, 24, 0.1),
+      0 0 0 1px rgba(85, 230, 176, 0.35);
+  }
+}
+
+.service-card:active,
+.expert-card:active {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 8px 20px rgba(11, 25, 24, 0.12);
+}
+
+.primary-button {
+  background: var(--accent);
+  color: var(--ink);
+  transition:
+    transform 160ms var(--ease),
+    background-color 160ms var(--ease),
+    box-shadow 160ms var(--ease);
+}
+
+@media (hover: hover) {
+  .primary-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: var(--accent-hover);
+    box-shadow: 0 8px 20px rgba(85, 230, 176, 0.22);
+  }
+}
+
+.primary-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.primary-button .btn-arrow {
+  transition: transform 160ms var(--ease);
+}
+
+@media (hover: hover) {
+  .primary-button:hover .btn-arrow {
+    transform: translateX(3px);
+  }
+}
+
+.reveal-section {
+  transition:
+    opacity 450ms var(--ease),
+    transform 450ms var(--ease);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
