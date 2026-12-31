@@ -12,7 +12,6 @@ const NAV_LINKS = [
   { href: "/experts", label: "Find Experts" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
-  { href: "/admin", label: "Admin" },
 ];
 
 export function Navbar({ logoUrl }: { logoUrl?: string | null }) {

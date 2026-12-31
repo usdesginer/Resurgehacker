@@ -17,7 +17,6 @@ import {
 } from "@/lib/data/store";
 import { DEFAULT_PLATFORM_SETTINGS } from "@/lib/constants";
 import { HeroSearchForm } from "@/components/HeroSearchForm";
-import { HeroImageSlider, type HeroSlide } from "@/components/HeroImageSlider";
 import { CategoryCard } from "@/components/CategoryCard";
 import { ExpertCard } from "@/components/ExpertCard";
 import { FaqAccordion } from "@/components/FaqAccordion";
@@ -44,84 +43,58 @@ async function DynamicHomepageContent() {
     .filter((f) => f.published)
     .sort((a, b) => a.sortOrder - b.sortOrder);
 
-  const primaryHeroImage =
+  const heroBackgroundImage =
     db.platformSettings.heroImageUrl &&
     db.platformSettings.heroImageUrl !== DEFAULT_PLATFORM_SETTINGS.heroImageUrl
       ? db.platformSettings.heroImageUrl
       : db.platformSettings.trustImageUrl;
-
-  const secondaryHeroImage =
-    primaryHeroImage === db.platformSettings.heroImageUrl
-      ? db.platformSettings.trustImageUrl
-      : db.platformSettings.heroImageUrl;
-
-  const heroSlides: HeroSlide[] = [
-    {
-      src: primaryHeroImage,
-      alt: "High-security enterprise server room infrastructure",
-      eyebrow: "Authorised Engagements Only",
-      caption:
-        "Every specialist is identity-checked and works strictly under written owner scope.",
-    },
-    {
-      src: secondaryHeroImage,
-      alt: "Cybersecurity operations and monitoring center",
-      eyebrow: "Verified Security Operations",
-      caption:
-        "Scoping, vulnerability reporting, and remediation reviewed by vetted practitioners.",
-    },
-    {
-      src: db.platformSettings.directoryBannerUrl,
-      alt: "Network architecture and digital perimeter security",
-      eyebrow: "Zero-Credential Standard",
-      caption:
-        "ResurgeHacker never requests passwords, private keys, or seed phrases in quote forms.",
-    },
-  ].filter(
-    (slide, index, arr) =>
-      Boolean(slide.src) && arr.findIndex((s) => s.src === slide.src) === index
-  );
 
   const formattedRating =
     stats.averageRating > 0 ? `${stats.averageRating.toFixed(1)}/5` : "—";
 
   return (
     <>
-      {/* SECTION 1: Hero + Search + Server Room */}
-      <section className="relative overflow-hidden bg-[#0B1918]">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-24">
-          {/* Left: Headline, Search, Quiet Metrics */}
-          <div className="lg:col-span-7">
-            <div className="hero-headline">
-              <span className="section-eyebrow inline-block text-[#9AC5B8]">
-                Cybersecurity Marketplace
-              </span>
-              <h1 className="mt-4 font-heading text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
-                Expert hackers. On your side.
-              </h1>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-[#B8C7C3] sm:text-lg">
-                Find verified cybersecurity professionals to protect your websites,
-                applications, networks and digital assets.
-              </p>
-            </div>
+      {/* SECTION 1: Full-width animated Hero */}
+      <section className="hero">
+        <div
+          className="hero__image"
+          style={{ backgroundImage: `url("${heroBackgroundImage}")` }}
+          aria-hidden="true"
+        />
+
+        <div className="hero__content">
+          <div className="hero__copy">
+            <span className="hero__eyebrow-reveal section-eyebrow inline-block text-[#9AC5B8]">
+              Cybersecurity Marketplace
+            </span>
+
+            <h1 className="hero__title hero__title-reveal">
+              Expert hackers.
+              <span className="hero__accent">On your side.</span>
+            </h1>
+
+            <p className="hero__description hero__description-reveal">
+              Find verified cybersecurity professionals to protect your websites,
+              applications, networks and digital assets.
+            </p>
 
             <HeroSearchForm />
 
-            <dl className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-white/10 pt-6">
+            <dl className="hero__stats-reveal mt-9 flex max-w-[660px] flex-wrap items-center gap-x-8 gap-y-4 border-t border-white/15 pt-6">
               <div>
                 <dt className="text-xs font-medium text-[#9FB2AD]">Verified experts</dt>
                 <dd className="mt-0.5 font-heading text-2xl font-bold text-white">
                   {stats.totalExperts}
                 </dd>
               </div>
-              <div className="hidden h-8 w-px bg-white/10 sm:block" aria-hidden="true" />
+              <div className="hidden h-8 w-px bg-white/15 sm:block" aria-hidden="true" />
               <div>
                 <dt className="text-xs font-medium text-[#9FB2AD]">Average rating</dt>
                 <dd className="mt-0.5 font-heading text-2xl font-bold text-white">
                   {formattedRating}
                 </dd>
               </div>
-              <div className="hidden h-8 w-px bg-white/10 sm:block" aria-hidden="true" />
+              <div className="hidden h-8 w-px bg-white/15 sm:block" aria-hidden="true" />
               <div>
                 <dt className="text-xs font-medium text-[#9FB2AD]">Response goal</dt>
                 <dd className="mt-0.5 font-heading text-2xl font-bold text-white">
@@ -129,11 +102,6 @@ async function DynamicHomepageContent() {
                 </dd>
               </div>
             </dl>
-          </div>
-
-          {/* Right: Sliding server-room & security operations photography with dark green overlay */}
-          <div className="lg:col-span-5">
-            <HeroImageSlider slides={heroSlides} />
           </div>
         </div>
       </section>

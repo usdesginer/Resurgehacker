@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, Manrope, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { QuoteProvider } from "@/components/QuoteContext";
 import { Navbar } from "@/components/Navbar";
@@ -30,6 +30,13 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+const manrope = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: {
     default: "ResurgeHacker | Verified Cybersecurity Experts & Authorised Security Services",
@@ -45,7 +52,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jakarta.variable} h-full antialiased`}>
+    <html lang="en" className={`${inter.variable} ${jakarta.variable} ${manrope.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-[#F5F4EE] text-[#0B1918]">
         <QuoteProvider>
           <RealtimeMarketplaceSync />

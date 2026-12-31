@@ -1,13 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Search } from "lucide-react";
 
-const QUICK_SEARCHES = [
-  "Network security",
-  "Web security",
-  "Crypto recovery",
+const POPULAR_CATEGORIES = [
+  { label: "Network security", slug: "network-security" },
+  { label: "Web security", slug: "web-database-security" },
+  { label: "Crypto recovery", slug: "crypto-recovery" },
 ];
 
 export function HeroSearchForm() {
@@ -25,12 +26,9 @@ export function HeroSearchForm() {
   }
 
   return (
-    <div className="hero-search mt-8 w-full max-w-2xl">
-      <form
-        onSubmit={handleSubmit}
-        className="flex flex-col gap-2 rounded-2xl border border-white/15 bg-[#17302C]/90 p-2 shadow-xl sm:flex-row sm:items-center"
-      >
-        <div className="relative flex-1">
+    <div className="hero__search-reveal w-full max-w-[660px]">
+      <form onSubmit={handleSubmit} className="hero__search">
+        <div className="hero__search-field">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#52635F]" />
           <input
             type="text"
@@ -38,13 +36,9 @@ export function HeroSearchForm() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search services or experts"
             aria-label="Search services or experts"
-            className="w-full rounded-xl bg-white py-3.5 pl-11 pr-4 text-sm text-[#0B1918] placeholder:text-[#52635F] focus:outline-none"
           />
         </div>
-        <button
-          type="submit"
-          className="primary-button inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold cursor-pointer"
-        >
+        <button type="submit">
           <span>Find an expert</span>
           <ArrowRight className="btn-arrow h-4 w-4" />
         </button>
@@ -52,16 +46,15 @@ export function HeroSearchForm() {
 
       <div className="mt-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#9FB2AD]">
         <span>Popular:</span>
-        {QUICK_SEARCHES.map((term, index) => (
-          <span key={term} className="inline-flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => router.push(`/experts?q=${encodeURIComponent(term)}`)}
-              className="text-[#D6E3DF] underline-offset-4 transition-colors hover:text-[#55E6B0] hover:underline cursor-pointer"
+        {POPULAR_CATEGORIES.map((item, index) => (
+          <span key={item.slug} className="inline-flex items-center gap-2">
+            <Link
+              href={`/experts?category=${encodeURIComponent(item.slug)}`}
+              className="text-[#D6E3DF] underline-offset-4 transition-colors hover:text-[#55E6B0] hover:underline"
             >
-              {term}
-            </button>
-            {index < QUICK_SEARCHES.length - 1 && (
+              {item.label}
+            </Link>
+            {index < POPULAR_CATEGORIES.length - 1 && (
               <span aria-hidden="true" className="text-[#52635F]">
                 ·
               </span>
