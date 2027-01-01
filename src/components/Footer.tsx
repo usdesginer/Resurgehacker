@@ -64,7 +64,7 @@ export function Footer({ logoUrl }: { logoUrl?: string | null }) {
               </li>
               <li>
                 <Link href="/get-a-quote" className="text-[#9FB2AD] transition-colors hover:text-white">
-                  Get a Quote
+                  Start Assessment
                 </Link>
               </li>
               <li>
@@ -86,7 +86,7 @@ export function Footer({ logoUrl }: { logoUrl?: string | null }) {
               </li>
               <li>
                 <Link href="/get-a-quote" className="text-[#9FB2AD] transition-colors hover:text-white">
-                  Request a Free Quote
+                  Request a Scoped Assessment
                 </Link>
               </li>
               <li className="pt-2 text-xs text-[#9FB2AD]">

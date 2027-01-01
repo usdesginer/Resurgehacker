@@ -34,7 +34,7 @@ export default function ContactPage() {
             <p className="mt-1 mb-6 text-sm text-[#52635F]">
               Looking for a project estimate from a specialist?{" "}
               <Link href="/get-a-quote" className="font-semibold text-[#16835C] hover:underline">
-                Use our Get a Quote form
+                Start our guided assessment scope
               </Link>{" "}
               instead.
             </p>

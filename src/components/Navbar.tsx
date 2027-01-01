@@ -59,7 +59,7 @@ export function Navbar({ logoUrl }: { logoUrl?: string | null }) {
             onClick={() => openQuoteModal()}
             className="primary-button rounded-lg px-4 py-2 text-sm font-semibold shadow-sm cursor-pointer"
           >
-            Get a Quote
+            Start Assessment
           </button>
         </div>
 
@@ -110,7 +110,7 @@ export function Navbar({ logoUrl }: { logoUrl?: string | null }) {
               }}
               className="primary-button w-full rounded-lg px-4 py-3 text-sm font-semibold cursor-pointer"
             >
-              Get a Quote
+              Start Assessment
             </button>
           </div>
         </div>
