@@ -21,14 +21,21 @@ export function CategoryCard({
     <Link
       href={href}
       className={`service-card group flex flex-col justify-between rounded-2xl border border-[#DCE3DF] bg-white ${
-        compact ? "p-5" : "p-6"
+        compact ? "p-4" : "p-5"
       }`}
     >
       <div>
-        <div className="flex items-start justify-between gap-3">
-          <CategoryIllustration iconName={category.iconName} variant="icon" />
+        <div className="relative">
+          <CategoryIllustration
+            iconName={category.iconName}
+            slug={category.slug}
+            image={category.image}
+            alt={category.name}
+            variant="card"
+            compact={compact}
+          />
           {typeof category.expertCount === "number" && (
-            <span className="shrink-0 rounded-full bg-[#F5F4EE] px-2.5 py-1 text-[11px] font-semibold text-[#52635F]">
+            <span className="absolute right-3 top-3 rounded-full border border-white/15 bg-[#0B1918]/85 px-2.5 py-1 text-[11px] font-semibold text-[#F5F4EE] backdrop-blur-sm">
               {category.expertCount} {category.expertCount === 1 ? "expert" : "experts"}
             </span>
           )}

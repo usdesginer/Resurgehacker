@@ -137,6 +137,7 @@ export async function getMarketplaceData(options?: {
       slug: String(c.slug),
       description: String(c.description),
       scopeNotes: String(c.scope_notes || ""),
+      image: c.image ? String(c.image) : null,
       iconName: (c.icon_name || "shield") as Category["iconName"],
       sortOrder: Number(c.sort_order ?? 0),
     })),

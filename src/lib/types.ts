@@ -6,6 +6,7 @@ export interface Category {
   slug: string;
   description: string;
   scopeNotes: string;
+  image?: string | null;
   iconName:
     | "globe-lock"
     | "network"

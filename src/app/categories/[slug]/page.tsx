@@ -76,7 +76,13 @@ async function CategoryDetailLoader({
               </div>
             </div>
             <div className="lg:col-span-4">
-              <CategoryIllustration iconName={category.iconName} variant="panel" />
+              <CategoryIllustration
+                iconName={category.iconName}
+                slug={category.slug}
+                image={category.image}
+                alt={category.name}
+                variant="panel"
+              />
             </div>
           </div>
         </div>
