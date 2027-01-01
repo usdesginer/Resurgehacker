@@ -13,6 +13,7 @@ import {
   LogOut,
   Mail,
   MessageSquareCheck,
+  MessageSquarePlus,
   Plus,
   Radio,
   RotateCcw,
@@ -22,6 +23,7 @@ import {
   Upload,
   UserCheck,
   UserPlus,
+  X,
 } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import type {
@@ -167,6 +169,35 @@ export function AdminDashboardClient({
   const [testimonyPublishNow, setTestimonyPublishNow] = useState(true);
   const [savingTestimony, setSavingTestimony] = useState(false);
   const [testimonyError, setTestimonyError] = useState<string | null>(null);
+  const [reviewExpertFilter, setReviewExpertFilter] = useState<string>("all");
+
+  // Quick Per-Expert Review Modal state (launched from any expert row)
+  const [modalExpert, setModalExpert] = useState<Expert | null>(null);
+  const [modalCustomerName, setModalCustomerName] = useState("");
+  const [modalCategory, setModalCategory] = useState(
+    initialCategories[0]?.name || "Web & Database Security"
+  );
+  const [modalRating, setModalRating] = useState(5);
+  const [modalReviewText, setModalReviewText] = useState("");
+  const [modalPublishNow, setModalPublishNow] = useState(true);
+  const [savingModalReview, setSavingModalReview] = useState(false);
+  const [modalReviewError, setModalReviewError] = useState<string | null>(null);
+
+  function getPrimaryCategoryName(expert?: Expert | null): string {
+    if (!expert) return categories[0]?.name || "Web & Database Security";
+    const matched = categories.find((c) => expert.categorySlugs.includes(c.slug));
+    return matched?.name || categories[0]?.name || "Web & Database Security";
+  }
+
+  function openExpertReviewModal(expert: Expert) {
+    setModalExpert(expert);
+    setModalCustomerName("");
+    setModalCategory(getPrimaryCategoryName(expert));
+    setModalRating(5);
+    setModalReviewText("");
+    setModalPublishNow(true);
+    setModalReviewError(null);
+  }
 
   const pendingQuotesCount = quotes.filter((q) => q.status === "pending").length;
   const pendingReviewsCount = reviews.filter(
@@ -483,6 +514,47 @@ export function AdminDashboardClient({
     }
   }
 
+  async function handleModalReviewSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!modalExpert) return;
+    setModalReviewError(null);
+    setSavingModalReview(true);
+
+    try {
+      const res = await fetch("/api/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          expertId: modalExpert.id,
+          customerName: modalCustomerName,
+          serviceCategory: modalCategory,
+          rating: modalRating,
+          review: modalReviewText,
+          moderationStatus: modalPublishNow ? "approved" : "pending",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setModalReviewError(data.error || "Unable to save customer review.");
+        return;
+      }
+      setReviews((prev) => [data.review, ...prev]);
+      const targetName = modalExpert.fullName;
+      setModalExpert(null);
+      setBanner(
+        modalPublishNow
+          ? `Published customer review for ${targetName}.`
+          : `Saved pending customer review for ${targetName}.`
+      );
+      await refreshAdminLists();
+      router.refresh();
+    } catch {
+      setModalReviewError("Network error while saving customer review.");
+    } finally {
+      setSavingModalReview(false);
+    }
+  }
+
   async function handleAddFaq(e: FormEvent) {
     e.preventDefault();
     const res = await fetch("/api/faqs", {
@@ -745,6 +817,14 @@ export function AdminDashboardClient({
                             }`}
                           >
                             {expert.featured ? "Featured" : "Feature"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openExpertReviewModal(expert)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#C5E4D6] bg-[#EDF7F2] px-2.5 py-1.5 text-xs font-semibold text-[#166E4E] hover:bg-[#DDF1E7] cursor-pointer"
+                          >
+                            <MessageSquarePlus className="h-3.5 w-3.5" />
+                            <span>Add Review</span>
                           </button>
                           <Link
                             href={`/experts/${expert.slug}`}
@@ -1108,7 +1188,14 @@ export function AdminDashboardClient({
                     <select
                       id="admin-testimony-expert"
                       value={testimonyExpertId || experts[0]?.id || ""}
-                      onChange={(e) => setTestimonyExpertId(e.target.value)}
+                      onChange={(e) => {
+                        const nextId = e.target.value;
+                        setTestimonyExpertId(nextId);
+                        const chosen = experts.find((ex) => ex.id === nextId);
+                        if (chosen) {
+                          setTestimonyCategory(getPrimaryCategoryName(chosen));
+                        }
+                      }}
                       className="w-full rounded-lg border border-[#DCE3DF] bg-[#F5F4EE] px-3.5 py-2.5 text-sm font-medium text-[#0B1918] focus:border-[#16835C] focus:bg-white focus:outline-none"
                     >
                       {experts.map((exp) => (
@@ -1218,14 +1305,90 @@ export function AdminDashboardClient({
             )}
           </form>
 
+          {/* Per-Expert Review Coverage & Filter */}
+          {experts.length > 0 && (
+            <div className="rounded-2xl border border-[#DCE3DF] bg-white p-5 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-heading text-sm font-bold text-[#0B1918]">
+                    Select an Expert to Review or Filter
+                  </h3>
+                  <p className="text-xs text-[#52635F]">
+                    Click any expert below to select them in the form above and filter
+                    their existing reviews.
+                  </p>
+                </div>
+                {reviewExpertFilter !== "all" && (
+                  <button
+                    type="button"
+                    onClick={() => setReviewExpertFilter("all")}
+                    className="text-xs font-semibold text-[#16835C] hover:underline cursor-pointer"
+                  >
+                    Show all experts
+                  </button>
+                )}
+              </div>
+
+              <div className="mt-3 flex flex-wrap gap-2">
+                {experts.map((exp) => {
+                  const expReviewCount = reviews.filter(
+                    (r) => r.expertId === exp.id
+                  ).length;
+                  const active = reviewExpertFilter === exp.id;
+                  return (
+                    <button
+                      key={exp.id}
+                      type="button"
+                      onClick={() => {
+                        const next = active ? "all" : exp.id;
+                        setReviewExpertFilter(next);
+                        setTestimonyExpertId(exp.id);
+                        setTestimonyCategory(getPrimaryCategoryName(exp));
+                      }}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                        active
+                          ? "border-[#17302C] bg-[#17302C] text-[#55E6B0]"
+                          : "border-[#DCE3DF] bg-[#F5F4EE] text-[#0B1918] hover:border-[#16835C]"
+                      }`}
+                    >
+                      <span>{exp.fullName}</span>
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                          active
+                            ? "bg-white/15 text-white"
+                            : expReviewCount === 0
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-white text-[#52635F]"
+                        }`}
+                      >
+                        {expReviewCount}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* Existing Testimonials & Reviews */}
           <div className="space-y-4">
-            {reviews.length === 0 ? (
-              <div className="rounded-2xl border border-[#DCE3DF] bg-white p-10 text-center text-sm text-[#52635F]">
-                No client testimonials or reviews yet.
-              </div>
-            ) : (
-              reviews.map((rev) => {
+            {(() => {
+              const filteredReviews =
+                reviewExpertFilter === "all"
+                  ? reviews
+                  : reviews.filter((r) => r.expertId === reviewExpertFilter);
+
+              if (filteredReviews.length === 0) {
+                return (
+                  <div className="rounded-2xl border border-[#DCE3DF] bg-white p-10 text-center text-sm text-[#52635F]">
+                    {reviewExpertFilter === "all"
+                      ? "No client testimonials or reviews yet."
+                      : "No reviews recorded for this expert yet. Use the form above to add one."}
+                  </div>
+                );
+              }
+
+              return filteredReviews.map((rev) => {
                 const expertName =
                   experts.find((e) => e.id === rev.expertId)?.fullName ||
                   "Assigned expert";
@@ -1292,8 +1455,8 @@ export function AdminDashboardClient({
                     </div>
                   </div>
                 );
-              })
-            )}
+              });
+            })()}
           </div>
         </div>
       )}
@@ -1584,6 +1747,171 @@ export function AdminDashboardClient({
                 </div>
               );
             })}
+          </div>
+        </div>
+      )}
+
+      {/* Quick Per-Expert Customer Review Modal */}
+      {modalExpert && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1918]/75 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="admin-expert-review-modal-title"
+        >
+          <div className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#DCE3DF] bg-white p-6 shadow-2xl sm:p-8">
+            <button
+              type="button"
+              onClick={() => setModalExpert(null)}
+              aria-label="Close review modal"
+              className="absolute right-4 top-4 rounded-lg p-1.5 text-[#52635F] transition-colors hover:bg-[#F5F4EE] hover:text-[#0B1918] cursor-pointer"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            <div className="mb-5">
+              <span className="section-eyebrow text-[#16835C]">
+                Customer Review
+              </span>
+              <h3
+                id="admin-expert-review-modal-title"
+                className="mt-1 font-heading text-xl font-bold text-[#0B1918]"
+              >
+                Add review for {modalExpert.fullName}
+              </h3>
+              <p className="mt-1 text-xs text-[#52635F]">
+                {modalExpert.jobTitle} • Current rating: {modalExpert.rating.toFixed(1)} (
+                {modalExpert.reviewCount} reviews)
+              </p>
+            </div>
+
+            <form onSubmit={handleModalReviewSubmit} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="modal-review-customer"
+                  className="mb-1.5 block text-sm font-medium text-[#0B1918]"
+                >
+                  Customer name &amp; role
+                </label>
+                <input
+                  id="modal-review-customer"
+                  type="text"
+                  required
+                  value={modalCustomerName}
+                  onChange={(e) => setModalCustomerName(e.target.value)}
+                  placeholder="e.g. Alex M., CTO"
+                  className="w-full rounded-lg border border-[#DCE3DF] bg-white px-3.5 py-2.5 text-sm text-[#0B1918] focus:border-[#16835C] focus:outline-none"
+                />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="modal-review-category"
+                    className="mb-1.5 block text-sm font-medium text-[#0B1918]"
+                  >
+                    Service category
+                  </label>
+                  <select
+                    id="modal-review-category"
+                    value={modalCategory}
+                    onChange={(e) => setModalCategory(e.target.value)}
+                    className="w-full rounded-lg border border-[#DCE3DF] bg-white px-3.5 py-2.5 text-sm text-[#0B1918] focus:border-[#16835C] focus:outline-none"
+                  >
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.name}>
+                        {cat.name}
+                      </option>
+                    ))}
+                    <option value="Cybersecurity Engagement">
+                      Cybersecurity Engagement
+                    </option>
+                  </select>
+                </div>
+
+                <div>
+                  <span className="mb-1.5 block text-sm font-medium text-[#0B1918]">
+                    Rating
+                  </span>
+                  <div className="flex h-[42px] items-center gap-1.5 rounded-lg border border-[#DCE3DF] bg-[#F5F4EE] px-3">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => setModalRating(star)}
+                        aria-label={`Set modal rating to ${star} stars`}
+                        className="cursor-pointer"
+                      >
+                        <Star
+                          className={`h-4.5 w-4.5 ${
+                            star <= modalRating
+                              ? "fill-amber-500 text-amber-500"
+                              : "text-[#CBD5E1]"
+                          }`}
+                        />
+                      </button>
+                    ))}
+                    <span className="ml-1.5 text-xs font-semibold text-[#0B1918]">
+                      {modalRating}/5
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="modal-review-text"
+                  className="mb-1.5 block text-sm font-medium text-[#0B1918]"
+                >
+                  Customer review
+                </label>
+                <textarea
+                  id="modal-review-text"
+                  rows={3}
+                  required
+                  value={modalReviewText}
+                  onChange={(e) => setModalReviewText(e.target.value)}
+                  placeholder={`Share client feedback for ${modalExpert.fullName}...`}
+                  className="w-full rounded-lg border border-[#DCE3DF] bg-white px-3.5 py-2.5 text-sm text-[#0B1918] focus:border-[#16835C] focus:outline-none"
+                />
+              </div>
+
+              <label className="flex items-center gap-2 text-sm text-[#0B1918] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={modalPublishNow}
+                  onChange={(e) => setModalPublishNow(e.target.checked)}
+                  className="h-4 w-4 rounded accent-[#16835C]"
+                />
+                <span>
+                  Publish immediately (updates expert rating &amp; public profile)
+                </span>
+              </label>
+
+              {modalReviewError && (
+                <p className="text-xs text-red-600">{modalReviewError}</p>
+              )}
+
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setModalExpert(null)}
+                  className="rounded-lg border border-[#DCE3DF] px-4 py-2 text-xs font-semibold text-[#52635F] hover:text-[#0B1918] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingModalReview}
+                  className="primary-button inline-flex items-center gap-1.5 rounded-lg px-5 py-2 text-xs font-semibold disabled:opacity-60 cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>
+                    {savingModalReview ? "Saving review..." : "Save Customer Review"}
+                  </span>
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
